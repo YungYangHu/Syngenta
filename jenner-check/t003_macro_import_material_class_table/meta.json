@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_macro_import_material_class_table",
+  "source_file": "20051 - Project/APPLICATIONS/text_material_class_table.sas",
+  "source_blob_sha": "1d0583429526663fe1d8fb3abd625d1c6f880640",
+  "source_commit": "1580f78a18968bf3bd2c5b7c7c7047d4934b3fa3",
+  "notes": "IMPORT_MATERIAL_CLASS_TABLE macro verbatim; %include lines replaced by a libname on WORK, a stand-in read_folder listing one generated sample file, and a 4-row tab-delimited sample written by the script"
+}

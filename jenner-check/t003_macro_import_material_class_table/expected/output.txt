@@ -1,0 +1,12 @@
+                                                   The Jenner System               18:04 Tuesday, December 8, 2026     1
+
+                                                                           sub_
+                       Obs    region    Material    Variety    Quantity    unit    Material_Desc
+
+                        1       BI        12345      10001        500       0.5    Tomato seed A
+                        2       BI        23456      10002          1       1.0    Tomato seed B
+                        3       FN        12345      10001        500       0.5    Tomato seed A
+                        4       FN        23456      10002          1       1.0    Tomato seed B
+                        5       JP        12345      10001        500       0.5    Tomato seed A
+                        6       JP        23456      10002          1       1.0    Tomato seed B
+

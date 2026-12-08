@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_filter_orders",
+  "source_file": "20051 - Project/APPLICATIONS/filter_orders.sas",
+  "source_blob_sha": "461285289fd7f502d19f516be207be86a0a2c63e",
+  "source_commit": "1580f78a18968bf3bd2c5b7c7c7047d4934b3fa3",
+  "notes": "filter_orders macro verbatim; called on a 6-row sample orders table defined in script.sas"
+}

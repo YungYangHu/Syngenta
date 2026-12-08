@@ -1,0 +1,21 @@
+                                                      orders_kept                  18:04 Tuesday, December 8, 2026     1
+
+                                                               product_
+                                                       sls_    line_        order_
+                                     Obs    country    org     group          id
+
+                                      1     Japan      JP03    TOMATO          2
+                                      2     JAPAN      JP01    CUCUMBER        3
+                                      3     France     FR01    CU-HYBRID       4
+                                      4     JAPAN      JP03    PEPPER          5
+
+
+                                              orders_filtered_for_checking         18:04 Tuesday, December 8, 2026     2
+
+                                                                product_
+                                                        sls_     line_      order_
+                                      Obs    country    org      group        id
+
+                                       1      JAPAN     JP03    CUCUMBER       1
+                                       2      Japan     JP03    cu_seeds       6
+
