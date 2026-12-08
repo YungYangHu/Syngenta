@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-08T18:04:34.487022Z",
+  "_captured_run_id": "r_e48de7d2cdd44e6cacfe3752339482b4",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.DELIVERY_WINDOW_RAW has 5 observations and 21 variables.",
+    "The data set DMIMPORT.DELIVERY_WINDOW has 5 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,12 @@
+                                                   The Jenner System               18:04 Tuesday, December 8, 2026     1
+
+                                                           delivery_    delivery_
+                                                             week_        week_
+                             Obs    variety    material       year         week      status
+
+                              1       1001       12345        2024          10          1
+                              2       1001       12345        2024          11          1
+                              3       1002       23456        2024          10          1
+                              4       1003       34567        2024          12          0
+                              5       1003       34567        2025           1          1
+

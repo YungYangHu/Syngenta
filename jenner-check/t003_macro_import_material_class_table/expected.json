@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-08T18:04:35.692275Z",
+  "_captured_run_id": "r_488486c140454c3fab1f78a894480d8f",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.MATERIAL_CLASS_TABLE_RAW has 4 observations and 41 variables.",
+    "The data set DMIMPORT.MATERIAL_CLASS_TABLE has 6 observations and 43 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

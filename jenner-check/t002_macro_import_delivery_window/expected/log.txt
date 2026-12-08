@@ -1,0 +1,231 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Stand-in for read_folder.sas: that macro lists a Windows folder with `dir /b`;
+5             here the folder listing is replaced by one row pointing at the sample file. */
+6          %let w=%sysfunc(pathname(work));
+7          libname dmimport "&w";
+NOTE: Library DMIMPORT assigned path=/tmp/work/r_e48de7d2cdd44e6cacfe3752339482b4/work/4409009f-8f76-4e6a-8879-bf25d3ae691d.
+8          %macro read_folder(folder=, filelist=, ext_mask=, subfolders=N);
+9            data &filelist.;
+10             length path_file_name $200;
+11             path_file_name="&w./delivery_window_sample.txt";
+12             order=1;
+13           run;
+14         %mend read_folder;
+15
+16         /* Sample delivery-window export (header row + ; delimited rows) */
+17         filename dwin "&w./delivery_window_sample.txt";
+NOTE: Fileref DWIN assigned to /tmp/work/r_e48de7d2cdd44e6cacfe3752339482b4/work/4409009f-8f76-4e6a-8879-bf25d3ae691d/delivery_window_sample.txt.
+18         data _null_;
+19           file dwin;
+20           put "Species;Species_Desc;Variety;Variety_Desc;Material;Material_Description;Plant;Process_stage;Process_stage_Desc;PLC_code;Material_Group;Delivery_Week;Order_Week;URC_Week;Qty_in_Box;Qty_in_Pc;Status;Req;Cnf;Unc;Con";
+21           put "SPEC;Tomato;00001001;Variety A;00012345;Mat A;P001;S10;Stage;PL;GRP001;202410;202401;202402;10;100;CLSD;Y;Y;N;N";
+22           put "SPEC;Tomato;00001001;Variety A;00012345;Mat A;P001;S10;Stage;PL;GRP001;202411;202401;202402;10;100;CLSD;Y;Y;N;N";
+23           put "SPEC;Tomato;00001002;Variety B;00023456;Mat B;P001;S10;Stage;PL;GRP001;202410;202401;202402;10;100;APPR;Y;Y;N;N";
+24           put "SPEC;Pepper;00001003;Variety C;00034567;Mat C;P001;S10;Stage;PL;GRP002;202412;202401;202402;20;200;CLSD;Y;Y;N;N";
+25           put "SPEC;Pepper;00001003;Variety C;00034567;Mat C;P001;S10;Stage;PL;GRP002;202501;202401;202402;20;200;APPR;Y;Y;N;N";
+26         run;
+NOTE: DATA _null_
+
+NOTE: Writing to fileref dwin (/tmp/work/r_e48de7d2cdd44e6cacfe3752339482b4/work/4409009f-8f76-4e6a-8879-bf25d3ae691d/delivery_window_sample.txt)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+27
+28         /***********************************************************************/
+29         /*Type: Import*/
+30         /*Use: Used in import_all only (macro call %IMPORT_DELIVERY_WINDOW(...)*/
+31         /*Purpose: Imports Delivery window from folder (delivery_window_folder=) with .txt extension*/
+32         /*IN: Delivery_window(multiple files), extension=txt, delimiter=;*/
+33         /*OUT: dmimport.delivery_window*/
+34         /***********************************************************************/
+35
+36
+37         %macro IMPORT_DELIVERY_WINDOW(delivery_window_folder=);
+38
+39           %read_folder(folder=%str(&delivery_window_folder.), filelist=delivery_window_files, ext_mask=txt);
+40
+41           proc datasets lib=work nolist;
+42             delete delivery_window_raw_all;
+43           run;
+44
+45           proc sql noprint;
+46             select count(*) into :delivery_window_files_cnt from delivery_window_files;
+47           quit;
+48
+49           %do dw_file=1 %to &delivery_window_files_cnt.;
+50
+51             proc sql noprint;
+52               select path_file_name into :delivery_window_file trimmed from delivery_window_files where order = &dw_file.;
+53             quit;
+54
+55             data delivery_window_raw;
+56               infile "&delivery_window_file." delimiter = ';' MISSOVER DSD lrecl=32767  firstobs=2;
+57               length Species $4.
+58                     Species_Desc $29.
+59                     _Variety $8.
+60                     Variety_Desc $30.
+61                     _Material $8.
+62                     Material_Description $40.
+63                     Plant $4.
+64                     Process_stage $3.
+65                     Process_stage_Desc $20.
+66                     PLC_code $2.
+67                     Material_Group $6.
+68                     Delivery_Week $6.
+69                     Order_Week $6.
+70                     URC_Week $6.
+71                     Qty_in_Box $7.
+72                     Qty_in_Pc $11.
+73                     Open_Closed_week_status $4.
+74                     Requested_EAME_Sales $3.
+75                     Confirmed_EAME_Sales $3.
+76                     Unconfirmed_EAME_Sales $1.
+77                     Constrained_Demand $1.;
+78
+79             input Species
+80                   Species_Desc
+81                   _Variety
+82                   Variety_Desc
+83                   _Material
+84                   Material_Description
+85                   Plant
+86                   Process_stage
+87                   Process_stage_Desc
+88                   PLC_code
+89                   Material_Group
+90                   Delivery_Week
+91                   Order_Week
+92                   URC_Week
+93                   Qty_in_Box
+94                   Qty_in_Pc
+95                   Open_Closed_week_status
+96                   Requested_EAME_Sales
+97                   Confirmed_EAME_Sales
+98                   Unconfirmed_EAME_Sales
+99                   Constrained_Demand
+100                  ;
+101            run;
+102
+103            data _null_;
+104              sleep=sleep(0);
+105            run;
+106
+107            proc append base=delivery_window_raw_all data=delivery_window_raw;
+108            run;
+109
+110          %end;
+111
+112          data delivery_window_original(keep=variety material delivery_week_year delivery_week_week status);
+113            set delivery_window_raw_all;
+114            length delivery_week_year delivery_week_week 8.;
+115            material=input(_material, 8.);
+116            variety=input(_variety, 8.);
+117            delivery_week_year=input(substr(put(strip(delivery_week), 6.), 1, 4), 8.);
+118            delivery_week_week=input(substr(put(strip(delivery_week), 6.), 5, 2), 8.);
+119            if open_closed_week_status = 'CLSD' then status=0;
+120            if open_closed_week_status = 'APPR' then status=1;
+121          run;
+122
+123          proc sql;
+124            create table delivery_window_to_open as
+125              select distinct a.material, 1 as status
+126               from (select distinct material from delivery_window_original) a
+127               left join (select distinct material from delivery_window_original where status=0) b on a.material=b.material
+128               left join (select distinct material from delivery_window_original where status=1) c on a.material=c.material
+129               where ^missing(b.material) and missing(c.material);
+130          quit;
+131
+132          proc sql;
+133            create table delivery_window_updated as
+134            select
+135              a.variety,
+136              a.material,
+137              a.delivery_week_year,
+138              a.delivery_week_week,
+139              coalesce(b.status, a.status) as status
+140            from delivery_window_original a
+141            left join delivery_window_to_open b on a.material=b.material;
+142          quit;
+143
+144          data dmimport.delivery_window;
+145            set delivery_window_updated;
+146          run;
+147
+148
+149        %mend IMPORT_DELIVERY_WINDOW;
+150
+151        %IMPORT_DELIVERY_WINDOW(delivery_window_folder=%str(sample_folder));
+NOTE: DATA WORK.DELIVERY_WINDOW_FILES
+
+
+NOTE: The data set WORK.DELIVERY_WINDOW_FILES has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC DATASETS library=WORK
+
+NOTE: The file WORK.DELIVERY_WINDOW_RAW_ALL (memtype=DATA) was not found, but appears on a DELETE statement.
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+NOTE: DATA WORK.DELIVERY_WINDOW_RAW
+
+NOTE: Reading from file '/tmp/work/r_e48de7d2cdd44e6cacfe3752339482b4/work/4409009f-8f76-4e6a-8879-bf25d3ae691d/delivery_window_sample.txt' (work/4409009f-8f76-4e6a-8879-bf25d3ae691d/delivery_window_sample.txt)
+
+NOTE: 5 records were read from the infile '/tmp/work/r_e48de7d2cdd44e6cacfe3752339482b4/work/4409009f-8f76-4e6a-8879-bf25d3ae691d/delivery_window_sample.txt'.
+NOTE: The data set WORK.DELIVERY_WINDOW_RAW has 5 observations and 21 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA _null_
+
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DELIVERY_WINDOW_RAW_ALL data=WORK.DELIVERY_WINDOW_RAW
+
+NOTE: Appending WORK.DELIVERY_WINDOW_RAW to WORK.DELIVERY_WINDOW_RAW_ALL.
+NOTE: BASE data set does not exist. DATA file is being copied to BASE file.
+NOTE: There were 5 observations read from the data set WORK.DELIVERY_WINDOW_RAW.
+NOTE: The data set WORK.DELIVERY_WINDOW_RAW_ALL has 5 observations and 21 variables.
+NOTE: DATA WORK.DELIVERY_WINDOW_ORIGINAL
+
+
+NOTE: There were 5 observations read from the data set WORK.DELIVERY_WINDOW_RAW_ALL.
+NOTE: The data set WORK.DELIVERY_WINDOW_ORIGINAL has 5 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DELIVERY_WINDOW_TO_OPEN created, with 1 rows and 2 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DELIVERY_WINDOW_UPDATED created, with 5 rows and 5 columns.
+NOTE: PROC SQL statement used.
+NOTE: DATA DMIMPORT.DELIVERY_WINDOW
+
+
+NOTE: There were 5 observations read from the data set WORK.DELIVERY_WINDOW_UPDATED.
+NOTE: The data set DMIMPORT.DELIVERY_WINDOW has 5 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+152
+153        proc print data=dmimport.delivery_window; run;
+NOTE: PROC PRINT data=DMIMPORT.DELIVERY_WINDOW
+
+
+NOTE: There were 5 observations read from the data set DMIMPORT.DELIVERY_WINDOW.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

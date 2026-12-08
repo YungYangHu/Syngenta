@@ -1,0 +1,73 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Sample orders standing in for the real order tables */
+5          data orders_in;
+6            length country $10 sls_org $4 product_line_group $12;
+7            input country $ sls_org $ product_line_group $ order_id;
+8            datalines;
+15         ;
+16         run;
+NOTE: DATA WORK.ORDERS_IN
+
+NOTE: Processing inline DATALINES (6 lines)
+
+NOTE: The data set WORK.ORDERS_IN has 6 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+17
+18         /***********************************************************************/
+19         /*Type: Utility*/
+20         /*Use: Used as a macro*/
+21         /*Purpose: Used to filter out the unwanted orders. */
+22         /*IN: parameter in_table*/
+23
+24         /*OUT:*/
+25         /*	parameter out_table*/
+26         /*	table: orders_filtered_for_checking*/
+27         /***********************************************************************/
+28         %macro filter_orders(in_table=, out_table=);
+29
+30           data &out_table. orders_filtered_for_checking;
+31             set &in_table.;
+32             if
+33               (upcase(country)='JAPAN' and sls_org='JP03' and index(upcase(product_line_group), 'CU')>0)
+34             then do;
+35               output orders_filtered_for_checking;
+36             end; else do;
+37               output &out_table.;
+38             end;
+39           run;
+40
+41         %mend filter_orders;
+42
+43         %filter_orders(in_table=orders_in, out_table=orders_kept);
+NOTE: DATA WORK.ORDERS_KEPT WORK.ORDERS_FILTERED_FOR_CHECKING
+
+NOTE: Multi-output DATA step splits stream into: orders_kept orders_filtered_for_checking
+
+NOTE: There were 6 observations read from the data set WORK.ORDERS_IN.
+NOTE: The data set WORK.ORDERS_KEPT has 4 observations and 4 variables.
+NOTE: The data set WORK.ORDERS_FILTERED_FOR_CHECKING has 2 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+44
+45         proc print data=orders_kept; title 'orders_kept'; run;
+NOTE: PROC PRINT data=WORK.ORDERS_KEPT
+
+
+NOTE: There were 4 observations read from the data set WORK.ORDERS_KEPT.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+46         proc print data=orders_filtered_for_checking; title 'orders_filtered_for_checking'; run;
+NOTE: PROC PRINT data=WORK.ORDERS_FILTERED_FOR_CHECKING
+
+
+NOTE: There were 2 observations read from the data set WORK.ORDERS_FILTERED_FOR_CHECKING.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

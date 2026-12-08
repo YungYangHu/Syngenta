@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-08T18:04:33.487467Z",
+  "_captured_run_id": "r_ecd5c9f0bb6d43608b9c65a78cc0a323",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.ORDERS_KEPT has 4 observations and 4 variables.",
+    "The data set WORK.ORDERS_FILTERED_FOR_CHECKING has 2 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

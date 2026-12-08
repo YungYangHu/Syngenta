@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_macro_import_delivery_window",
+  "source_file": "20051 - Project/APPLICATIONS/text_delivery_window.sas",
+  "source_blob_sha": "5b845a8a007172e2d0f78c4de0349f89cdda3080",
+  "source_commit": "1580f78a18968bf3bd2c5b7c7c7047d4934b3fa3",
+  "notes": "IMPORT_DELIVERY_WINDOW macro verbatim; %include of configuration/read_folder replaced by a libname on WORK, a stand-in read_folder that lists one generated sample file, and a 5-row sample export written by the script"
+}

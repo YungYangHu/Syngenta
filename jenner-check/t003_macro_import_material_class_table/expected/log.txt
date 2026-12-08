@@ -1,0 +1,275 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Stand-in for read_folder.sas: that macro lists a Windows folder with `dir /b`;
+5             here the folder listing is replaced by one row pointing at the sample file. */
+6          %let w=%sysfunc(pathname(work));
+7          libname dmimport "&w";
+NOTE: Library DMIMPORT assigned path=/tmp/work/r_488486c140454c3fab1f78a894480d8f/work/48744368-aa37-4d49-9af7-ef1b8706dafe.
+8          %macro read_folder(folder=, filelist=, ext_mask=, subfolders=N);
+9            data &filelist.;
+10             length path_file_name $200;
+11             path_file_name="&w./material_class_sample.txt";
+12             order=1;
+13           run;
+14         %mend read_folder;
+15
+16         /* Sample material-class export (3 header lines + tab delimited rows) */
+17         filename mcin "&w./material_class_sample.txt";
+NOTE: Fileref MCIN assigned to /tmp/work/r_488486c140454c3fab1f78a894480d8f/work/48744368-aa37-4d49-9af7-ef1b8706dafe/material_class_sample.txt.
+18         data _null_;
+19           file mcin;
+20           put "Material class table export";
+21           put "Generated for the sample";
+22           put "_Material" '09'x "Material_Desc" '09'x "Division" '09'x "Material_Group" '09'x "Cnvt_Unit" '09'x "Product_Hierarchy" '09'x "Basic_Material" '09'x "Material_Type" '09'x "Old_Material_Number" '09'x "Product_Allocation" '09'x "Variety_Number_New" '09'x "Variety_Description" '09'x "Variety_Number_Old" '09'x "Variety_Division" '09'x "Class" '09'x "Class_Description" '09'x "Batch_Class" '09'x "Class_Type" '09'x "Brand" '09'x "Buom" '09'x "Caliber" '09'x "Generation" '09'x "Germ_Level" '09'x "Grouping" '09'x "Label_Code" '09'x "Material_Desc1" '09'x "Material_Nr" '09'x "Packing_Type" '09'x "Proc_Stage" '09'x "_Quantity" '09'x "Quom" '09'x "Reference_Code" '09'x "Species" '09'x "Srg" '09'x "State_Certif" '09'x "Sub_Brand" '09'x "Treatment" '09'x "Tsw" '09'x "Variance_Key" '09'x "Variety_Name" '09'x "_Variety_Nr";
+23           put "000000000000012345" '09'x "Tomato seed A" '09'x "11" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "S10" '09'x "500" '09'x "SD" '09'x "x" '09'x "TOMA" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "10001";
+24           put "000000000000023456" '09'x "Tomato seed B" '09'x "11" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "S10" '09'x "." '09'x "PC" '09'x "x" '09'x "TOMA" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "10002";
+25           put "000000000000012345" '09'x "Tomato seed A (dup)" '09'x "11" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "S10" '09'x "500" '09'x "SD" '09'x "x" '09'x "TOMA" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "10001";
+26           put "Free text, no material number" '09'x "Not a material" '09'x "11" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "S10" '09'x "1" '09'x "PC" '09'x "x" '09'x "TOMA" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "x" '09'x "10003";
+27         run;
+NOTE: DATA _null_
+
+NOTE: Writing to fileref mcin (/tmp/work/r_488486c140454c3fab1f78a894480d8f/work/48744368-aa37-4d49-9af7-ef1b8706dafe/material_class_sample.txt)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+28
+29         /***********************************************************************/
+30         /*Type: Import*/
+31         /*Use: Used in import_all only (macro call %IMPORT_MATERIAL_CLASS_TABLE(...)*/
+32         /*Purpose: Imports Material Class Table from folder (material_class_table_folder=) with .txt extension*/
+33         /*IN: Material_class_table(multiple files), extension=txt, delimiter=tab*/
+34         /*OUT: dmimport.Material_class_table*/
+35         /***********************************************************************/
+36
+37
+38         %macro IMPORT_MATERIAL_CLASS_TABLE(material_class_table_folder=);
+39
+40           %read_folder(folder=%str(&material_class_table_folder.), filelist=material_class_files, ext_mask=txt);
+41
+42           proc datasets lib=work nolist;
+43             delete Material_class_table_all;
+44           run;
+45
+46           proc sql noprint;
+47             select count(*) into :material_class_files_cnt from material_class_files;
+48           quit;
+49
+50           %do mc_file=1 %to &material_class_files_cnt.;
+51
+52             proc sql noprint;
+53               select path_file_name into :material_class_file trimmed from material_class_files where order = &mc_file.;
+54             quit;
+55
+56             data Material_class_table_raw;
+57               infile "&material_class_file." dlm='09'x dsd MISSOVER lrecl=32767  firstobs=4;
+58
+59               length
+60                 _Material $18.
+61                 Material_Desc $40.
+62                 Division $2.
+63                 Material_Group $6.
+64                 Cnvt_Unit $2.
+65                 Product_Hierarchy $10.
+66                 Basic_Material $8.
+67                 Material_Type $4.
+68                 Old_Material_Number $18.
+69                 Product_Allocation $1.
+70                 Variety_Number_New $8.
+71                 Variety_Description $40.
+72                 Variety_Number_Old $1.
+73                 Variety_Division $1.
+74                 Class $3.
+75                 Class_Description $5.
+76                 Batch_Class $3.
+77                 Class_Type $18.
+78                 Brand $2.
+79                 Buom $3.
+80                 Caliber $1.
+81                 Generation $2.
+82                 Germ_Level $1.
+83                 Grouping $3.
+84                 Label_Code $1.
+85                 Material_Desc1 $30.
+86                 Material_Nr $8.
+87                 Packing_Type $2.
+88                 Proc_Stage $3.
+89                 _Quantity $3.
+90                 Quom $2.
+91                 Reference_Code $1.
+92                 Species $4.
+93                 Srg $3.
+94                 State_Certif $1.
+95                 Sub_Brand $1.
+96                 Treatment $3.
+97                 Tsw $15.
+98                 Variance_Key $11.
+99                 Variety_Name $30.
+100                _Variety_Nr $8.;
+101
+102            input
+103              _Material $
+104              Material_Desc $
+105              Division $
+106              Material_Group $
+107              Cnvt_Unit $
+108              Product_Hierarchy $
+109              Basic_Material $
+110              Material_Type $
+111              Old_Material_Number $
+112              Product_Allocation $
+113              Variety_Number_New $
+114              Variety_Description $
+115              Variety_Number_Old $
+116              Variety_Division $
+117              Class $
+118              Class_Description $
+119              Batch_Class $
+120              Class_Type $
+121              Brand $
+122              Buom $
+123              Caliber $
+124              Generation $
+125              Germ_Level $
+126              Grouping $
+127              Label_Code $
+128              Material_Desc1 $
+129              Material_Nr $
+130              Packing_Type $
+131              Proc_Stage $
+132              _Quantity $
+133              Quom $
+134              Reference_Code $
+135              Species $
+136              Srg $
+137              State_Certif $
+138              Sub_Brand $
+139              Treatment $
+140              Tsw $
+141              Variance_Key $
+142              Variety_Name $
+143              _Variety_Nr $
+144            ;
+145            run;
+146
+147            data Material_class_table (drop=_:);
+148              set Material_class_table_raw;
+149              length Material Variety Quantity sub_unit 8.;
+150              length region $6.;
+151              Material=input(substr(_Material, 11, 8), 8.);
+152              Variety=input(_Variety_nr, 8.);
+153              Quantity=input(_Quantity, 8.);
+154              if missing(Quantity) then Quantity=1;
+155              sub_unit=Quantity;
+156              if QUOM='SD' then sub_unit=Quantity/1000;
+157                else sub_unit=Quantity;
+158              region='FN';
+159              if ^missing(material) then output;
+160              region='JP';
+161              if ^missing(material) then output;
+162              region='BI';
+163              if ^missing(material) then output;
+164            run;
+165
+166          data _null_;
+167            sleep=sleep(0);
+168          run;
+169
+170            proc append base=Material_class_table_all data=Material_class_table;
+171            run;
+172
+173          %end;
+174
+175          proc sort data=Material_class_table_all out=material_class_table_sorted dupout=material_class_table_dup nodupkey;
+176            by region Material;
+177          run;
+178
+179          data dmimport.Material_class_table;
+180            set material_class_table_sorted;
+181          run;
+182
+183        %mend IMPORT_MATERIAL_CLASS_TABLE;
+184
+185        %IMPORT_MATERIAL_CLASS_TABLE(material_class_table_folder=%str(sample_folder));
+NOTE: DATA WORK.MATERIAL_CLASS_FILES
+
+
+NOTE: The data set WORK.MATERIAL_CLASS_FILES has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC DATASETS library=WORK
+
+NOTE: The file WORK.MATERIAL_CLASS_TABLE_ALL (memtype=DATA) was not found, but appears on a DELETE statement.
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+NOTE: DATA WORK.MATERIAL_CLASS_TABLE_RAW
+
+NOTE: Reading from file '/tmp/work/r_488486c140454c3fab1f78a894480d8f/work/48744368-aa37-4d49-9af7-ef1b8706dafe/material_class_sample.txt' (work/48744368-aa37-4d49-9af7-ef1b8706dafe/material_class_sample.txt)
+
+NOTE: 4 records were read from the infile '/tmp/work/r_488486c140454c3fab1f78a894480d8f/work/48744368-aa37-4d49-9af7-ef1b8706dafe/material_class_sample.txt'.
+NOTE: The data set WORK.MATERIAL_CLASS_TABLE_RAW has 4 observations and 41 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MATERIAL_CLASS_TABLE
+
+NOTE: Invalid argument to function INPUT.
+_Material=Free text, no mate Material_Desc=Not a material Division=11 Material_Group=x Cnvt_Unit=x Product_Hierarchy=x
+Basic_Material=x Material_Type=x Old_Material_Number=x Product_Allocation=x Variety_Number_New=x Variety_Description=x
+Variety_Number_Old=x Variety_Division=x Class=x Class_Description=x Batch_Class=x Class_Type=x Brand=x Buom=x Caliber=x
+Generation=x Germ_Level=x Grouping=x Label_Code=x Material_Desc1=x Material_Nr=x Packing_Type=x Proc_Stage=S10
+_Quantity=1 Quom=PC Reference_Code=x Species=TOMA Srg=x State_Certif=x Sub_Brand=x Treatment=x Tsw=x Variance_Key=x
+Variety_Name=x _Variety_Nr=10003 Material=. Variety=10003 Quantity=1 sub_unit=1 region=BI _ERROR_=1 _N_=4
+NOTE: Mathematical operations could not be performed at the following
+      places. The results of the operations have been set to missing
+      values.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 4 observations read from the data set WORK.MATERIAL_CLASS_TABLE_RAW.
+NOTE: The data set WORK.MATERIAL_CLASS_TABLE has 9 observations and 43 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA _null_
+
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.MATERIAL_CLASS_TABLE_ALL data=WORK.MATERIAL_CLASS_TABLE
+
+NOTE: Appending WORK.MATERIAL_CLASS_TABLE to WORK.MATERIAL_CLASS_TABLE_ALL.
+NOTE: BASE data set does not exist. DATA file is being copied to BASE file.
+NOTE: There were 9 observations read from the data set WORK.MATERIAL_CLASS_TABLE.
+NOTE: The data set WORK.MATERIAL_CLASS_TABLE_ALL has 9 observations and 43 variables.
+NOTE: PROC SORT data=WORK.MATERIAL_CLASS_TABLE_ALL
+
+NOTE: There were 9 observations read from the data set WORK.MATERIAL_CLASS_TABLE_ALL.
+NOTE: 3 duplicate observations were output to DUPOUT dataset.
+NOTE: 3 observations with duplicate key values were deleted.
+NOTE: The data set WORK.MATERIAL_CLASS_TABLE_SORTED has 6 observations and 43 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA DMIMPORT.MATERIAL_CLASS_TABLE
+
+
+NOTE: There were 6 observations read from the data set WORK.MATERIAL_CLASS_TABLE_SORTED.
+NOTE: The data set DMIMPORT.MATERIAL_CLASS_TABLE has 6 observations and 43 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+186
+187        proc print data=dmimport.material_class_table; var region material variety quantity sub_unit material_desc; run;
+NOTE: PROC PRINT data=DMIMPORT.MATERIAL_CLASS_TABLE
+
+
+NOTE: There were 6 observations read from the data set DMIMPORT.MATERIAL_CLASS_TABLE.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
